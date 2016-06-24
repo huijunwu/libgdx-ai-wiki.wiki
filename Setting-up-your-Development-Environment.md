@@ -1,13 +1,13 @@
 ## Maven and Gradle
 
-The gdxAI framework is available in Maven. The easiest way of going about this is to add the framework as a dependency of an existing [Maven](http://maven.apache.org/) or [Gradle](http://www.gradle.org/) project. There are two kinds of gdxAI releases.
+Maven里面有gdxAI. 最简单的方法就是加maven依赖 [Maven](http://maven.apache.org/) 或 [Gradle](http://www.gradle.org/) . 有2个版本.
 
-* **Official**: well tested, stable packages that get released periodically. Its URL is: https://oss.sonatype.org/content/repositories/releases
-* **Snapshots**: the result of nightly builds, they are more likely to break in unexpected ways. Its URL is: https://oss.sonatype.org/content/repositories/snapshots
+* **Official**: 完整测试过, 周期发布的稳定版. 戳: https://oss.sonatype.org/content/repositories/releases
+* **Snapshots**: 隔夜编译生成, 可能会挂. 戳: https://oss.sonatype.org/content/repositories/snapshots
 
 ### Maven
 
-First, you need to add the desired repository to your `pom.xml` file. Change the URL depending on whether you want releases or snapshots.
+首先加 repository 到 `pom.xml` 文件. 改URL到 releases 或 snapshots.
 ```xml
 	<repositories>
 		<repository>
@@ -17,7 +17,7 @@ First, you need to add the desired repository to your `pom.xml` file. Change the
 		</repository>
 	</repositories>
 ```
-Then you need to add the gdxAI dependency.
+然后加 gdxAI 依赖.
 ```xml
 	<dependency>
 		<groupId>com.badlogicgames.gdx</groupId>
@@ -27,33 +27,33 @@ Then you need to add the gdxAI dependency.
 ```
 ### Gradle
 
-Add the Maven repositories to your `gradle.build` file.
+加 Maven 库到 `gradle.build` 文件.
 ```groovy
     repositories {
         maven { url "https://oss.sonatype.org/content/repositories/snapshots/" }
         maven { url "https://oss.sonatype.org/content/repositories/releases/" }
     }
 ```
-Add the dependency to the `dependencies` element.
+加依赖到 `dependencies` 子项.
 ```groovy
     dependencies {
         compile "com.badlogicgames.gdx:gdx-ai:1.7.0"
     }
 ```
-## Working from sources
+## 从代码编译
 
-If you want the most bleeding edge version of gdxAI or prefer to make your own modifications, working from sources might be the best option. Follow these steps.
+如果你要最新的版本或者要改它的代码, 就从代码开始编译. 跟着下面做.
 
-1. Install [Gradle](http://www.gradle.org/downloads)
-2. Clone the Git repository `git clone https://github.com/libgdx/gdx-ai.git`
-3. Import the `gdx-ai` and `tests` projects into the IDE of your choice. Using the command line is also an option.
-4. Now you can either:
-  * Run the `uploadArchives` task and generate three jar files: bytecode, sources and javadocs. They will be in your local Maven repository.
-  * Add the `gdx-ai` project as a dependency to yours.
+1. 装 [Gradle](http://www.gradle.org/downloads)
+2. 抓 `git clone https://github.com/libgdx/gdx-ai.git`
+3. 导入 `gdx-ai` 和 `tests` 项目到你的 IDE. 用命令行导入和可以.
+4. 现在你有2个选择:
+  * 跑 `uploadArchives` 生成3个 jar 包: bytecode, sources and javadocs. 他们会在你的本地 Maven 库.
+  * 加 `gdx-ai` 项目作为你的项目的依赖.
 
-## Using gdxAI in a Libgdx project
+## 在 Libgdx 项目中使用 gdxAI
 
-If you already have a Libgdx project and want to use gdxAI you need to add the appropriate repository to the `gradle.build` file as we saw in the previous section. Additionally, you will need to add the following dependencies to your projects.
+如果你已经有一个 Libgdx 项目并且你要用 gdxAI，你就要像前面讲的一样加库到 `gradle.build` 文件. 另外你还要像下面一样加依赖.
 ```groovy
 	project(":core") {
 		dependencies {
@@ -73,7 +73,7 @@ If you already have a Libgdx project and want to use gdxAI you need to add the a
 		}
 	}
 ```
-Don't forget to update your GdxDefinition.gwt.xml and GdxDefinitionSuperdev.gwt.xml with the proper inheitance:
+还要在 GdxDefinition.gwt.xml 和 GdxDefinitionSuperdev.gwt.xml 加:
 ```
     <inherits name='com.badlogic.gdx.ai' />
 ```
