@@ -8,28 +8,28 @@
 - [Saving and Restoring Pending Messages](#saving-and-restoring-pending-messages)
 
 
-Well-designed games tend to be event driven.  With event handling, entities can make their usual business until an event message is broadcast to them. Then, if that message is pertinent, they can act upon it.
-Intelligent agents can use this technique to communicate to each other.
+好游戏都是事件驱动的.  有了事件处理, 每个实体可以做他们日常的工作直到收到事件. 如果事件是相关的, 实体就可以做出反应.
+智能实体可以用这个机制相互交流.
 
 ## The Concept of Messages ##
 
-At a core level, a message is a number or an enumerated type. However, the key is that these numbers have a shared meaning among independent systems, thus providing a common interface in which events can be communicated.
-At a higher level, a message is contained inside a data structure carrying some additional information such as a _sender_, a _recipient_, a _time stamp_, and possibly some extra data depending on the message itself. This data structure is called **telegram**.
-Basically, there are two types of telegrams: 
-- **Immediate Telegrams**: They are immediately sent to the recipient. There's not much to say about these messages since their use is rather intuitive.
-- **Delayed Telegrams**: They store the time at which they should be delivered. That way the routing system that receives these message objects can retain them until it's time to be delivered, effectively creating timers. These message timers are best used when a game object sends a message to itself, at a later time, to create an internal **event timer**.
+本质上, 一个消息是一个可枚举的类型. 但是, 问题是这些数字在不同系统中有公共的语义, 所以提供了一个共同的interface.
+高层次上, 一条消息是一个数据结构 包含 像 _sender_, _recipient_, _time stamp_, 和 其他信息. 这种数据结构叫做 **telegram**.
+有2种telegrams: 
+- **Immediate Telegrams**: 立即发送. 非常简单直观，没啥好讲的.
+- **Delayed Telegrams**: 延迟发送. 邮局收到以后保留直到指定时间才发送, 它使用定时器. 可以自己给自己发, 也叫 **event timer**（你就不用自己维护定时器了）.
 
-The idea is that you can _send a telegram_ to any agent or system in your game.
-For example, if a character strikes an enemy, the message `Attacked` could be sent to that enemy and the enemy could respond appropriately to that message event. By having game objects communicate through messages, deep and responsive AI can be achieved fairly easily. Moreover, the technique of messages makes it easy to keep most behaviors event-driven, which is important for efficiency reasons.
+你可以 _send 一个 telegram_ 给游戏里面的任何实体或者系统.
+比如, 如果一个 character 打了一个 enemy,  `Attacked` 消息就被发给那个 enemy 然后 那个 enemy 对这个消息做出反应. 通过这样的方式, 深度 AI 就能实现. 更重要的是, 这种技术使得整个游戏事件驱动, which is important for efficiency reasons.
 
 
 ## Dispatching a Message ##
 
-The creation, dispatch, and management of telegrams is handled by the class [MessageDispatcher](http://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/MessageDispatcher.html).
+创建/分发/管理 telegrams 由这个 class 来实现 [MessageDispatcher](http://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/MessageDispatcher.html).
 
-You can instantiate and use how many dispatchers you want at the same time, but if you need just one in your application you can use the singleton class [MessageManager](http://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/MessageManager.html) instead. This means that all occurrences of `messageDispatcher` below can be replaced with `MessageManager.getInstance()` that returns the singleton instance of the dispatcher.
+你可以同时实例化多个邮局, 但是如果你全局只要一个邮局你可以用 singleton class [MessageManager](http://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/MessageManager.html). 也就是说下面的所有 `messageDispatcher` 都可以被替换为 `MessageManager.getInstance()` 单例.
 
-Whenever an agent needs to send a message, it calls the [dispatchMessage](http://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/MessageDispatcher.html#dispatchMessage-float-com.badlogic.gdx.ai.msg.Telegraph-com.badlogic.gdx.ai.msg.Telegraph-int-java.lang.Object-int) method like that
+你要发消息，你就调用 [dispatchMessage](http://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/MessageDispatcher.html#dispatchMessage-float-com.badlogic.gdx.ai.msg.Telegraph-com.badlogic.gdx.ai.msg.Telegraph-int-java.lang.Object-int) 像这样
 ````java
 	messageDispatcher.dispatchMessage(
 		delay,               // Immediate message if <= 0; delayed otherwise
@@ -39,13 +39,13 @@ Whenever an agent needs to send a message, it calls the [dispatchMessage](http:/
 		extraInfo,           // Optional data accompanying the message; it can be null
 		needsReturnReceipt); // Whether the sender needs the return receipt or not
 ````
-where _delay_ is expressed in seconds. The MessageDispatcher uses this information to create a [Telegram](http://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/Telegram.html), which it either dispatches immediately (if the given delay is <= 0) or stores in a queue (when the given delay is > 0) ready to be dispatched at the correct time.
+这里 _delay_ 用秒计. MessageDispatcher 用这些信息创一个 [Telegram](http://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/Telegram.html), 要么被立即发送 (如果 delay  <= 0) 或 放在一个队列里 (如果 delay  > 0) 待时发送.
 
-Note that there are a lot of overloaded versions of the `dispatchMessage` method that can be used for convenience. Just one argument is indeed mandatory, the `messageType`. 
+为了方便有很多重载的 `dispatchMessage` . 它们只有一个入口参数是必须的，就是 `messageType`. 
 
 ### Multiple Recipients ###
-If you send a message without specifying the recipient the message will be dispatched to all the agents listening to that message type. Agents can register and unregister their interest in specific message types.
-The following methods allow you to manage agent's interest.
+如果你的消息没有收件人，那么这个消息就会被送给所有监听同类型消息的实体. 实体可以跟邮局注册或者取消监听.
+看下面例子.
 ````java
 // Lets the agent listent to msgCode
 messageDispatcher.addListener(agent, msgCode);
@@ -70,39 +70,39 @@ messageDispatcher.clearListeners();
 ````
 
 ### Return Receipt ###
-The return receipt feature makes the `MessageDispatcher` instantly send the telegram back to the sender as soon as all receivers have processed the message. Just before the telegram is sent back by the MessageDispatcher some of its fields are updated:
-- the field [returnReceiptStatus](https://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/Telegram.html#returnReceiptStatus) is set to [RETURN_RECEIPT_SENT](https://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/Telegram.html#RETURN_RECEIPT_SENT)
-- the field [sender](https://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/Telegram.html#sender) is set to the MessageDispatcher
-- the field [receiver](https://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/Telegram.html#receiver) is set to the original sender
+当所有收件人处理完消息后邮局可以立刻发一个回执给寄件人. 回执跟原始消息一样，除了这几个地方不同:
+- [returnReceiptStatus](https://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/Telegram.html#returnReceiptStatus) 设为 [RETURN_RECEIPT_SENT](https://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/Telegram.html#RETURN_RECEIPT_SENT)
+- [sender](https://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/Telegram.html#sender) 设为 MessageDispatcher
+- [receiver](https://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/Telegram.html#receiver) 设为原始寄件人
 
-All the other fields, namely [message](https://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/Telegram.html#message) and [extraInfo](https://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/Telegram.html#extraInfo), remain untouched. 
+其他地方，比如 [message](https://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/Telegram.html#message) and [extraInfo](https://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/Telegram.html#extraInfo), 不变. 
 
-A typical use case of the return receipt is to let the sender release the `extraInfo` (here we're assuming it's pooled, of course).
+回执可以让寄件人释放 `extraInfo` (我们假设这些资源是池的).
 
-Also, it's worth noting that
-- the return receipt is normally useful for delayed telegrams. Indeed, for instant messages you can just release the `extraInfo` to the pool after the invocation of the `dispatchMessage` method in the sender's code.
-- if the sender is also one of the receivers, it will receive the telegram twice in the same frame: the first time just like all the other receivers with the field `returnReceiptStatus` set to [RETURN_RECEIPT_NEEDED](https://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/Telegram.html#RETURN_RECEIPT_NEEDED), the second time after all the other receivers with the field `returnReceiptStatus` set to [RETURN_RECEIPT_SENT](https://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/Telegram.html#RETURN_RECEIPT_SENT). The latter is the actual return receipt, so it's when you should release the `extraInfo` object to the pool (or do whatever you need to do). 
+注意
+- 回执一般用于延迟寄件. 因为对于立即寄件的情况，你寄件以后可以立马释放资源 `extraInfo`.
+- 如果寄件人和收件人是同一个人, 在同一帧内会收到2个邮件: 第一个就是原件 带`returnReceiptStatus` 是 [RETURN_RECEIPT_NEEDED](https://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/Telegram.html#RETURN_RECEIPT_NEEDED), 第二次在所有收件人都收件以后 带 `returnReceiptStatus` 是 [RETURN_RECEIPT_SENT](https://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/Telegram.html#RETURN_RECEIPT_SENT). 第二次就是回执，你可以释放资源. 
 
 
 ### Updating the Dispatcher ###
-The queued telegrams are examined each update step by the method [MessageDispatcher.update()](http://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/MessageDispatcher.html#update--) which checks the front of the message queue to see if any telegrams have expired time stamps. If so, they are dispatched to their recipient and removed from the queue.
+每步时钟邮寄会处理邮件队列通过 [MessageDispatcher.update()](http://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/MessageDispatcher.html#update--) 这个函数看队列头，然后看要不要发送.
 The following call
 ````java
 	messageDispatcher.update();
 ````
-**must be placed in the game's main update loop** to facilitate the correct and timely dispatch of any delayed messages.
-Notice that the message dispatcher internally calls [GdxAI.getTimepiece()](https://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/GdxAI.html#getTimepiece--) to get the current AI time and properly dispatch delayed messages. This means that
-- if you forget to update the timepiece the delayed messages won't be dispatched.
-- the timepiece should be updated before the message dispatcher.
+**必须放在游戏的主心跳循环** 来正确及时的处理邮件.
+注意，邮局内部使用 [GdxAI.getTimepiece()](https://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/GdxAI.html#getTimepiece--) 得到时间并进行处理. 这意味着
+- 如果你忘了更新时钟，那么邮件不会寄送.
+- 时钟要在邮局之前更新.
 
 ## Receiving a Message ##
 
-When a telegram is received by an agent (actually a [Telegraph](http://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/Telegraph.html)), its method [handleMessage(telegram)](http://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/Telegraph.html#handleMessage-com.badlogic.gdx.ai.msg.Telegram-) is invoked.
-This method returns a boolean value indicating whether the message has been handled successfully.
+当收件人受到一个消息的时候 (一个 [Telegraph](http://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/Telegraph.html)), 它的函数 [handleMessage(telegram)](http://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/Telegraph.html#handleMessage-com.badlogic.gdx.ai.msg.Telegram-) 被调用.
+这个函数返回一个boolean表示消息是不是被处理了.
 
 **IMPORTANT NOTE:**
 - **Pooling:**
-Keep in mind that telegrams are pooled so to limit garbage collection. Also any telegram is automatically released to the pool as soon as it has been dispatched and the handleMessage method of the recipient agent has returned. This means that **you should never keep a reference to the telegram**.
+邮件是池的，所以可以复用. 那么 **你要持有消息的句柄**.
 
 ## Telegram Providers ##
 
