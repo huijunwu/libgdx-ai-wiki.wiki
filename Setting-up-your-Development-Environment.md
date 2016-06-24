@@ -1,4 +1,4 @@
-## Maven and Gradle
+## Maven 和 Gradle
 
 Maven里面有gdxAI. 最简单的方法就是加maven依赖 [Maven](http://maven.apache.org/) 或 [Gradle](http://www.gradle.org/) . 有2个版本.
 
