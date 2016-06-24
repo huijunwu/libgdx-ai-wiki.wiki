@@ -22,4 +22,6 @@ GdxAI 兼容 Java 6 和 [GWT](http://www.gwtproject.org/), 所以支持浏览器
 
 因为用了 [Apache 2.0](https://github.com/libgdx/gdx-ai/blob/master/LICENSE) 授权, 你可以自由使用（包括商用）.
 
-这个ai框架用了持续集成Jenkins, 戳这里[![Build Status](http://144.76.220.132:8080/job/gdx-ai/badge/icon)](http://144.76.220.132:8080/job/gdx-ai/)
+这个ai框架用了持续集成Jenkins
+
+[![Build Status](http://144.76.220.132:8080/job/gdx-ai/badge/icon)](http://144.76.220.132:8080/job/gdx-ai/)
