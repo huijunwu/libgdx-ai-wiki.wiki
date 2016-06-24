@@ -4,11 +4,11 @@
 - [Video Tutorials](#video-tutorials)
 - [External tools](#external-tools)
 
-### Preliminary note
-Given the nature of this page's content it is likely that some of the links below might become out of date, go offline or even change. If you spot some broken link or wrong information please contact us or edit this page (all you need is a github account!) so we can fix it and maintain this page as up-to-date as possible. Please consider also sharing with us new contents that are not currently mentioned here. Thank you.
+### 写在前头的话
+这页里面的link会挂. 如果你发现有挂的或者不对的，告诉我们，我们改. 有新的想加的也告诉我们. Thank you.
 
-### Open-Source Projects
-These are interesting open-source projects that use gdx-ai.
+### 开源项目
+这些开源项目使用了 gdx-ai.
 
 <sub>Project</sub> | <sub>GdxAI Version</sub> | <sub>Path Finding</sub> | <sub>Steering Behaviors</sub> | <sub>Behavior Trees</sub> | <sub>State Machine</sub> | <sub>Messaging</sub>
 ------- |:-------------:|:------------:|:------------------:|:--------------:|:-------------:|:---------:
@@ -24,7 +24,7 @@ These are interesting open-source projects that use gdx-ai.
 [Simple A* example](https://github.com/chrizdekok/AStarPathFindingsSimpleExample)<br><sub>Simple example of indexed A* path finding</sub> | <sub>1.6.0</sub> | :white_check_mark: | | | |
 
 
-### Tutorials
+### 教程
 * [Fighting Kitten](http://fightingkitten.webcindario.com/)
   - [Artificial Intelligence I – Arrive behavior](http://fightingkitten.webcindario.com/?p=302)
   - [Artificial Intelligence II – Pursuing behaviorr](http://fightingkitten.webcindario.com/?p=480)
@@ -32,7 +32,7 @@ These are interesting open-source projects that use gdx-ai.
   - [Artificial Intelligence IV – Pathfinding](http://fightingkitten.webcindario.com/?p=690)
 
  
-### Video Tutorials
+### 视频教程
   * [Message Handling, Telegraphs and Telegrams](https://www.youtube.com/watch?v=z6frjuUHCzI)
   * Immediate Telegrams, Delayed Telegrams and TimePiece [part #1](https://www.youtube.com/watch?v=cDY1sRFhOFM) and [part #2](https://www.youtube.com/watch?v=0MNA2bNByn0)
   * [Introduction to Finite State Machines](https://www.youtube.com/watch?v=8qXNaVaDGWM)
@@ -43,7 +43,7 @@ These are interesting open-source projects that use gdx-ai.
   * [Threaded Pathfinding](https://www.youtube.com/watch?v=OVkeB3xAug0)
 
 
-### External tools
+### 外部工具
   * Graphical editor for behavior trees [v1](https://github.com/piotr-j/bteditor) and [v2](https://github.com/piotr-j/bte2)
   * [FreeMind to gdx-ai behavior tree files](https://github.com/klaus7/freemind2gdxai)
   * [Vim Syntax highlighting for gdx-ai behavior tree files](https://github.com/kba/gdxai-btree.vim)
