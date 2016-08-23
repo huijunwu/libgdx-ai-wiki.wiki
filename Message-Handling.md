@@ -106,47 +106,47 @@ The following call
 
 ## Telegram Providers ##
 
-In event driven games, new agents might want to gather informations of specific types as soon as they are created (or as soon as they start listening to that type of event) as well as during their whole lifecycle. When registering, a `Telegraph` cannot access some informations without hard references to the sources of those informations:
-- informations carried by `Telegram` dispatched before its registration
-- informations held by other agents 
+在游戏中, 新的收件人要收集邮件 当他们被创建的时候 (或者当他们开始监听的时候) 就和他们的整个生命周期一样. 不幸的是，一个新的收件人不能收到邮件 除非:
+- 邮件在新收件人注册前就发了
+- 邮件被其他人截停了
 
-A [TelegramProvider](http://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/TelegramProvider.html) allows the `MessageDispatcher` to provide newly registered `Telegraph` with immediate `Telegram`. 
-Providers can register and unregister their ability to provide informations for specific message types. The following methods allow you to manage provider's abilities:
+一个 [TelegramProvider](http://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/TelegramProvider.html) 让 `邮局` 给一个新的收件人一个第一封邮件. 
+发件人可以注册或者注销这项能力. 看下面的例子:
 ````java
-// Lets the provider respond when a new Telegraph starts listening to msgCode
+// 当有新收件人时 发件人回复msgCode
 messageDispatcher.addProvider(provider, msgCode);
 
-// Lets the provider respond when a new Telegraph starts listening to msgCode1, msgCode2, ...
+// 同上，就是多些 msgCode1, msgCode2, ...
 messageDispatcher.addProviders(provider, msgCode1, msgCode2, ...);
 
-// Removes all the providers
+// 去掉所有发件人能力
 messageDispatcher.clearProviders();
 
-// Removes all the providers responding to new Telegraph listening to msgCode
+// 去掉针对 msgCode 的发件人能力
 messageDispatcher.clearProviders(msgCode);
 
-// Removes all the providers responding to new Telegraph listening to msgCode1, msgCode2, ...
+// 同上，就是多些 msgCode1, msgCode2, ...
 messageDispatcher.clearProviders(msgCode1, msgCode2, ...);
 ````
 
-When a new `Telegraph` starts listening to a specific type of message, the `TelegramProvider` can decide to provide or not extra information that will be **immediately** delivered to the `Telegraph` by the `MessageDispatcher`.
+当新收件人监听时, 发件人可以决定发还是不发第一封邮件 通过邮局.
 ````java
 	Object provideMessageInfo (int msg, Telegraph receiver);
 ````
-... when returning `null`, there's no `Telegram` dispatch to the `Telegraph` by the `TelegramProvider`.
+... 返回null就表示不发
 
 
 ## Saving and Restoring Pending Messages ##
-Some games need to save a snapshot of the level at a given time `T` so it can be loaded later. In this situation you have to serialize and deserialize the status of the queue at time `T`, i.e. its pending messages. 
+有些游戏要某个时间点的快照. 这种情况下，要把邮件队列序列化. 
 
-You can save pending messages with the following code
+看下面序列化例子
 ````java
 	messageDispatcher.scanQueue(new PendingMessageCallback() {
 		@Override
 		public void report (float delay, Telegraph sender, Telegraph receiver, int message, Object extraInfo) {
-			// Here you can serialize the pending message.
-			// Notice that pending messages are reported in any particular order.
+			// 这里你可以序列化
+			// 注意，邮局的邮件没有顺序的
 		}
 	});
 ````
-To restore pending messages on deserialization you can simply add them to the queue through the [dispatchMessage](http://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/MessageDispatcher.html#dispatchMessage-float-com.badlogic.gdx.ai.msg.Telegraph-com.badlogic.gdx.ai.msg.Telegraph-int-java.lang.Object-) method as usual. 
+反序列化就是直接加到queue里面 就跟[dispatchMessage](http://libgdx.badlogicgames.com/gdx-ai/docs/com/badlogic/gdx/ai/msg/MessageDispatcher.html#dispatchMessage-float-com.badlogic.gdx.ai.msg.Telegraph-com.badlogic.gdx.ai.msg.Telegraph-int-java.lang.Object-) 通常的调用一样. 
